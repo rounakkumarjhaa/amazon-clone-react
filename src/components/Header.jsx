@@ -51,6 +51,7 @@ import {
 } from "../utils/formatters";
 import StarRating from "./StarRating";
 import { useModalBehavior } from "../hooks/useModalBehavior";
+import { useDebounce } from "../hooks/useDebounce";
 
 export default function Header() {
   const navigate = useNavigate();
@@ -131,8 +132,10 @@ export default function Header() {
     [catalogProducts]
   );
 
+  const debouncedQuery = useDebounce(query, 180);
+
   const suggestions = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
+    const trimmed = debouncedQuery.trim().toLowerCase();
     if (!trimmed) return [];
     return catalogProducts
       .filter((p) => {
@@ -144,7 +147,7 @@ export default function Header() {
         return matchesCat && matchesText;
       })
       .slice(0, 6);
-  }, [catalogProducts, query, searchCat]);
+  }, [catalogProducts, debouncedQuery, searchCat]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

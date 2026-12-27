@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaBolt, FaClock, FaFire } from "react-icons/fa";
 import { useDispatch } from "react-redux";
@@ -6,23 +5,8 @@ import { toast } from "react-toastify";
 
 import { addToBasket } from "../features/basket/basketSlice";
 import { formatCurrency } from "../utils/formatters";
+import { useCountdown } from "../hooks/useCountdown";
 import StarRating from "./StarRating";
-
-function useCountdown(initialSeconds = 14720) {
-  const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : initialSeconds));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [initialSeconds]);
-
-  const hrs = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
-  const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
-  const secs = String(secondsLeft % 60).padStart(2, "0");
-  return { hrs, mins, secs };
-}
 
 export default function FlashDeals({ products = [] }) {
   const dispatch = useDispatch();
