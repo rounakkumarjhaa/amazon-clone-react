@@ -1,22 +1,14 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import {
-  FaCheckCircle,
-  FaCreditCard,
-  FaLock,
-  FaShoppingBag,
-  FaTag,
-  FaTimes,
-  FaTruck,
-  FaArrowLeft,
-  FaMoneyBillWave,
-  FaMobileAlt,
-} from "react-icons/fa";
+import { FaShoppingBag, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 
 import Banner from "../assets/banner2.png";
 import CheckoutItem from "../components/CheckoutItem";
+import OrderConfirmation from "../components/checkout/OrderConfirmation";
+import OrderSummary from "../components/checkout/OrderSummary";
+import ShippingForm from "../components/checkout/ShippingForm";
 import {
   applyPromo,
   clearBasket,
@@ -38,7 +30,6 @@ import { selectDeliveryLocation } from "../features/catalog/catalogSlice";
 import { selectUser, signInDemoUser } from "../features/user/userSlice";
 import { signInWithGooglePopup } from "../utils/firebase.config";
 import {
-  FREE_SHIPPING_THRESHOLD,
   PROMO_CODES,
   formatCurrency,
   getDeliveryEstimate,
@@ -64,6 +55,7 @@ export default function Checkout() {
   const [deliverySpeed, setDeliverySpeed] = useState("standard");
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [lastOrder, setLastOrder] = useState(null);
+  const [errors, setErrors] = useState({});
   const [address, setAddress] = useState({
     fullName: savedAddress?.fullName || user?.displayName || "",
     street: savedAddress?.street || "",
@@ -79,9 +71,27 @@ export default function Checkout() {
     promoCode === "FREESHIP" && deliverySpeed === "express"
       ? 0
       : baseShipping + speedSurcharge;
-  const effectiveTotal = Number((baseTotal + (effectiveShipping - baseShipping)).toFixed(2));
-  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const shippingProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const effectiveTotal = Number(
+    (baseTotal + (effectiveShipping - baseShipping)).toFixed(2)
+  );
+
+  const validateAddress = () => {
+    const nextErrors = {};
+    if (!address.fullName.trim()) nextErrors.fullName = "Full name is required.";
+    if (!address.street.trim()) nextErrors.street = "Street address is required.";
+    if (!address.city.trim()) nextErrors.city = "City is required.";
+    if (!/^[A-Za-z0-9\s-]{4,10}$/.test(address.zip.trim())) {
+      nextErrors.zip = "Enter a valid ZIP / postal code.";
+    }
+    if (
+      address.phone.trim() &&
+      !/^[+\d\s()-]{7,20}$/.test(address.phone.trim())
+    ) {
+      nextErrors.phone = "Enter a valid phone number.";
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
 
   const handleApplyPromo = (e) => {
     e.preventDefault();
@@ -92,7 +102,9 @@ export default function Checkout() {
       return;
     }
     if (subtotal < found.minSubtotal) {
-      toast.warning(`${code} requires a minimum subtotal of ${formatCurrency(found.minSubtotal)}`);
+      toast.warning(
+        `${code} requires a minimum subtotal of ${formatCurrency(found.minSubtotal)}`
+      );
       return;
     }
     dispatch(applyPromo(code));
@@ -111,8 +123,8 @@ export default function Checkout() {
 
   const handlePlaceOrder = (e) => {
     e.preventDefault();
-    if (!address.fullName.trim() || !address.street.trim() || !address.zip.trim()) {
-      toast.warning("Please fill in your full name, street address, and ZIP code.");
+    if (!validateAddress()) {
+      toast.warning("Please correct the highlighted shipping fields.");
       return;
     }
 
@@ -152,71 +164,11 @@ export default function Checkout() {
   };
 
   if (step === "confirmation" && lastOrder) {
-    return (
-      <div className="px-3 sm:px-6 py-10 min-h-[80vh] max-w-3xl mx-auto">
-        <div className="card p-8 sm:p-10 text-center space-y-5 animate-fade-in">
-          <div className="w-20 h-20 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/60 flex items-center justify-center">
-            <FaCheckCircle className="text-4xl text-emerald-500" />
-          </div>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-              Order Confirmed
-            </span>
-            <h1 className="text-3xl font-extrabold mt-1">
-              Thank you for your purchase!
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
-              Confirmation sent to{" "}
-              <strong>{user?.email || "your account email"}</strong>. Estimated
-              delivery: <strong>{lastOrder.estimatedDelivery}</strong>.
-            </p>
-          </div>
-
-          <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-5 text-left space-y-2 text-sm border border-slate-200 dark:border-slate-700">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Order ID</span>
-              <span className="font-mono font-bold text-slate-900 dark:text-white">
-                {lastOrder.id}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Items Ordered</span>
-              <span className="font-semibold">{lastOrder.itemCount}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Shipping To</span>
-              <span className="font-semibold">
-                {lastOrder.address.fullName}, {lastOrder.address.city}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Payment</span>
-              <span className="font-semibold">{lastOrder.paymentMethod}</span>
-            </div>
-            <div className="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 text-base font-extrabold">
-              <span>Total Paid</span>
-              <span className="text-emerald-600 dark:text-emerald-400">
-                {formatCurrency(lastOrder.total)}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link to="/orders" className="btn-orange px-6 py-2.5">
-              Track Your Order
-            </Link>
-            <Link to="/" className="btn-secondary px-6 py-2.5">
-              Continue Shopping
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
+    return <OrderConfirmation order={lastOrder} userEmail={user?.email} />;
   }
 
   return (
     <div className="px-3 sm:px-6 py-6 min-h-screen space-y-6">
-      {/* Banner */}
       <div className="rounded-2xl overflow-hidden shadow-md hidden sm:block">
         <img
           src={Banner}
@@ -225,13 +177,14 @@ export default function Checkout() {
         />
       </div>
 
-      {/* Step Indicator */}
       {items.length > 0 && (
         <div className="card p-4 flex items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm font-semibold">
           <button
             onClick={() => setStep("cart")}
             className={`flex items-center gap-2 ${
-              step === "cart" ? "text-amber-600 dark:text-amber-400 font-extrabold" : "text-slate-400"
+              step === "cart"
+                ? "text-amber-600 dark:text-amber-400 font-extrabold"
+                : "text-slate-400"
             }`}
           >
             <span
@@ -268,7 +221,7 @@ export default function Checkout() {
           </button>
           <span className="h-px w-8 bg-slate-300 dark:bg-slate-700" />
           <span className="flex items-center gap-2 text-slate-400">
-            <span className="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs">
+            <span className="w-6 h-6 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center text-xs">
               3
             </span>
             Confirmed
@@ -277,7 +230,6 @@ export default function Checkout() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left main column */}
         <div className="lg:col-span-8 space-y-6">
           {step === "cart" ? (
             <>
@@ -318,7 +270,6 @@ export default function Checkout() {
                 )}
               </div>
 
-              {/* Save for Later */}
               {savedItems.length > 0 && (
                 <div className="card p-5 sm:p-6">
                   <h2 className="text-lg font-extrabold mb-4">
@@ -366,342 +317,46 @@ export default function Checkout() {
               )}
             </>
           ) : (
-            /* Shipping & Payment Form */
-            <form onSubmit={handlePlaceOrder} className="space-y-6">
-              <div className="card p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-extrabold">1. Shipping Address</h2>
-                  <button
-                    type="button"
-                    onClick={() => setStep("cart")}
-                    className="text-xs font-semibold text-amazonTeal dark:text-sky-400 flex items-center gap-1 hover:underline"
-                  >
-                    <FaArrowLeft /> Back to Cart
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold block mb-1">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={address.fullName}
-                      onChange={(e) =>
-                        setAddress((a) => ({ ...a, fullName: e.target.value }))
-                      }
-                      placeholder="Rounak Kumar"
-                      className="input"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold block mb-1">
-                      Street Address *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={address.street}
-                      onChange={(e) =>
-                        setAddress((a) => ({ ...a, street: e.target.value }))
-                      }
-                      placeholder="123 Market Street, Apt 4B"
-                      className="input"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold block mb-1">City *</label>
-                    <input
-                      type="text"
-                      required
-                      value={address.city}
-                      onChange={(e) =>
-                        setAddress((a) => ({ ...a, city: e.target.value }))
-                      }
-                      className="input"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-xs font-semibold block mb-1">
-                        State
-                      </label>
-                      <input
-                        type="text"
-                        value={address.state}
-                        onChange={(e) =>
-                          setAddress((a) => ({ ...a, state: e.target.value }))
-                        }
-                        className="input"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold block mb-1">
-                        ZIP *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={address.zip}
-                        onChange={(e) =>
-                          setAddress((a) => ({ ...a, zip: e.target.value }))
-                        }
-                        className="input"
-                      />
-                    </div>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold block mb-1">
-                      Phone Number (for delivery updates)
-                    </label>
-                    <input
-                      type="tel"
-                      value={address.phone}
-                      onChange={(e) =>
-                        setAddress((a) => ({ ...a, phone: e.target.value }))
-                      }
-                      placeholder="+1 (555) 234-5678"
-                      className="input"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="card p-5 sm:p-6 space-y-3">
-                <h2 className="text-xl font-extrabold flex items-center gap-2">
-                  <FaTruck className="text-amazonTeal" /> 2. Delivery Speed
-                </h2>
-                {[
-                  {
-                    id: "standard",
-                    title: "Standard Shipping",
-                    eta: getDeliveryEstimate(
-                      true,
-                      (deliveryLocation.daysOffset || 0) + 1,
-                      "standard"
-                    ),
-                    cost: baseShipping === 0 ? "FREE" : formatCurrency(baseShipping),
-                  },
-                  {
-                    id: "express",
-                    title: "Express Next-Day Delivery",
-                    eta: getDeliveryEstimate(
-                      true,
-                      deliveryLocation.daysOffset || 0,
-                      "express"
-                    ),
-                    cost: promoCode === "FREESHIP" ? "FREE (Promo)" : "+$4.99",
-                  },
-                  {
-                    id: "same-day",
-                    title: "Prime Same-Day Delivery",
-                    eta: "Today by 9 PM",
-                    cost: "+$9.99",
-                  },
-                ].map((opt) => (
-                  <label
-                    key={opt.id}
-                    className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition ${
-                      deliverySpeed === opt.id
-                        ? "border-amazonOrange bg-amber-50/70 dark:bg-amber-900/30"
-                        : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="speed"
-                        checked={deliverySpeed === opt.id}
-                        onChange={() => setDeliverySpeed(opt.id)}
-                        className="accent-amber-500"
-                      />
-                      <div>
-                        <p className="font-bold text-sm">{opt.title}</p>
-                        <p className="text-xs text-slate-500">
-                          Arrives {opt.eta}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
-                      {opt.cost}
-                    </span>
-                  </label>
-                ))}
-              </div>
-
-              <div className="card p-5 sm:p-6 space-y-3">
-                <h2 className="text-xl font-extrabold flex items-center gap-2">
-                  <FaCreditCard className="text-indigo-500" /> 3. Payment Method
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Demo checkout only — no real payment is processed.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {[
-                    { id: "card", label: "Card (Visa •••• 4242)", icon: FaCreditCard },
-                    { id: "upi", label: "UPI / Instant Pay", icon: FaMobileAlt },
-                    { id: "cod", label: "Cash on Delivery", icon: FaMoneyBillWave },
-                  ].map(({ id: methodId, label, icon: Icon }) => (
-                    <button
-                      type="button"
-                      key={methodId}
-                      onClick={() => setPaymentMethod(methodId)}
-                      className={`p-3.5 rounded-xl border text-left transition flex flex-col gap-2 ${
-                        paymentMethod === methodId
-                          ? "border-amazonOrange bg-amber-50/70 dark:bg-amber-900/30"
-                          : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
-                      }`}
-                    >
-                      <Icon className="text-lg text-amazonTeal" />
-                      <span className="text-xs font-bold">{label}</span>
-                    </button>
-                  ))}
-                </div>
-                <button type="submit" className="btn-orange w-full py-3 text-base mt-2">
-                  <FaLock className="text-xs" /> Place Your Order &bull;{" "}
-                  {formatCurrency(effectiveTotal)}
-                </button>
-              </div>
-            </form>
+            <ShippingForm
+              address={address}
+              setAddress={setAddress}
+              errors={errors}
+              deliverySpeed={deliverySpeed}
+              setDeliverySpeed={setDeliverySpeed}
+              deliveryOffset={deliveryLocation.daysOffset || 0}
+              baseShipping={baseShipping}
+              promoCode={promoCode}
+              paymentMethod={paymentMethod}
+              setPaymentMethod={setPaymentMethod}
+              effectiveTotal={effectiveTotal}
+              onBack={() => setStep("cart")}
+              onSubmit={handlePlaceOrder}
+            />
           )}
         </div>
 
-        {/* Right Order Summary */}
-        <aside className="lg:col-span-4 space-y-4">
-          <div className="card p-5 space-y-4 sticky top-32">
-            {/* Free shipping bar */}
-            {items.length > 0 && (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                {remainingForFree === 0 ? (
-                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                    <FaCheckCircle /> Your order qualifies for FREE Standard Shipping
-                  </p>
-                ) : (
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
-                    Add <strong>{formatCurrency(remainingForFree)}</strong> more for
-                    FREE Shipping
-                  </p>
-                )}
-                <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 mt-2 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      remainingForFree === 0 ? "bg-emerald-500" : "bg-amber-400"
-                    }`}
-                    style={{ width: `${shippingProgress}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            <h2 className="text-lg font-extrabold">Order Summary</h2>
-
-            {/* Promo code input */}
-            {items.length > 0 && (
-              <div className="space-y-2">
-                <form onSubmit={handleApplyPromo} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="Promo code (e.g. SAVE10)"
-                    className="input flex-1 uppercase"
-                  />
-                  <button type="submit" className="btn-secondary text-xs px-4">
-                    Apply
-                  </button>
-                </form>
-                {promoCode && (
-                  <div className="flex items-center justify-between text-xs bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900">
-                    <span className="flex items-center gap-1.5 font-semibold">
-                      <FaTag /> {promoCode} applied
-                    </span>
-                    <button
-                      onClick={() => dispatch(removePromo())}
-                      className="hover:text-rose-500"
-                    >
-                      <FaTimes />
-                    </button>
-                  </div>
-                )}
-                <p className="text-[11px] text-slate-400">
-                  Try: <strong>SAVE10</strong>, <strong>WELCOME15</strong> ($50+),{" "}
-                  <strong>PRIME20</strong> ($100+), <strong>FREESHIP</strong>
-                </p>
-              </div>
-            )}
-
-            <div className="space-y-2 text-sm border-t border-slate-200 dark:border-slate-800 pt-3">
-              <div className="flex justify-between">
-                <span className="text-slate-500">
-                  Items ({itemCount})
-                </span>
-                <span className="font-medium">{formatCurrency(subtotal)}</span>
-              </div>
-              {discount > 0 && (
-                <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                  <span>Promo Discount</span>
-                  <span className="font-semibold">-{formatCurrency(discount)}</span>
-                </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-slate-500">Shipping &amp; Handling</span>
-                <span className="font-medium">
-                  {effectiveShipping === 0
-                    ? "FREE"
-                    : formatCurrency(effectiveShipping)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Estimated Tax (8%)</span>
-                <span className="font-medium">{formatCurrency(tax)}</span>
-              </div>
-              <div className="flex justify-between pt-3 border-t border-slate-200 dark:border-slate-800 text-lg font-extrabold">
-                <span>Order Total</span>
-                <span className="text-rose-600 dark:text-rose-400">
-                  {formatCurrency(effectiveTotal)}
-                </span>
-              </div>
-            </div>
-
-            {step === "cart" && (
-              <>
-                {user ? (
-                  <button
-                    disabled={items.length === 0}
-                    onClick={() => setStep("shipping")}
-                    className="btn-orange w-full py-3"
-                  >
-                    Proceed to Checkout ({itemCount})
-                  </button>
-                ) : (
-                  <div className="space-y-2">
-                    <button
-                      disabled={items.length === 0}
-                      onClick={handleSignIn}
-                      className="btn w-full py-2.5"
-                    >
-                      Sign in with Google to Checkout
-                    </button>
-                    <button
-                      disabled={items.length === 0}
-                      onClick={() => {
-                        dispatch(signInDemoUser());
-                        toast.success("Signed in as Demo Guest");
-                      }}
-                      className="btn-secondary w-full text-xs py-2"
-                    >
-                      Quick Demo Guest Checkout
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
-            <p className="text-[11px] text-center text-slate-400 flex items-center justify-center gap-1">
-              <FaLock /> SSL Encrypted Demo Checkout
-            </p>
-          </div>
-        </aside>
+        <OrderSummary
+          itemCount={itemCount}
+          subtotal={subtotal}
+          discount={discount}
+          effectiveShipping={effectiveShipping}
+          tax={tax}
+          effectiveTotal={effectiveTotal}
+          promoCode={promoCode}
+          promoInput={promoInput}
+          setPromoInput={setPromoInput}
+          onApplyPromo={handleApplyPromo}
+          onRemovePromo={() => dispatch(removePromo())}
+          step={step}
+          user={user}
+          hasItems={items.length > 0}
+          onProceed={() => setStep("shipping")}
+          onSignIn={handleSignIn}
+          onDemoSignIn={() => {
+            dispatch(signInDemoUser());
+            toast.success("Signed in as Demo Guest");
+          }}
+        />
       </div>
     </div>
   );
