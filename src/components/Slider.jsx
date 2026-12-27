@@ -69,12 +69,12 @@ export default function Slider() {
             <img
               className={`${
                 isMobile ? "h-[300px]" : "h-[460px] lg:h-[520px]"
-              } w-full object-cover`}
+              } w-full object-cover object-right`}
               src={isMobile ? slide.mobile : slide.desktop}
               alt={slide.title}
             />
-            {/* Dark readable scrim + overlay CTA */}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-900/80 via-slate-900/40 to-transparent flex items-center">
+            {/* Stronger gradient scrim so overlaid typography stays crisp over baked-in banner text */}
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/80 to-slate-900/15 flex items-center">
               <div className="text-left px-6 sm:px-14 max-w-xl pb-12 sm:pb-20">
                 <span className="inline-block bg-amazonOrange text-slate-900 text-[10px] sm:text-xs font-extrabold tracking-wider px-2.5 py-1 rounded-full mb-3 shadow">
                   {slide.badge}
@@ -85,7 +85,10 @@ export default function Slider() {
                 <p className="text-xs sm:text-base text-slate-200 mt-2.5 mb-5 max-w-md drop-shadow">
                   {slide.subtitle}
                 </p>
-                <Link to={slide.ctaTo} className="btn-orange text-xs sm:text-sm px-5 py-2.5 shadow-lg">
+                <Link
+                  to={slide.ctaTo}
+                  className="btn-orange text-xs sm:text-sm px-5 py-2.5 shadow-lg"
+                >
                   {slide.ctaLabel} →
                 </Link>
               </div>
@@ -93,7 +96,6 @@ export default function Slider() {
           </div>
         ))}
       </Carousel>
-      {/* Bottom fade into page background */}
       <div className="bg-gradient-to-t from-slate-100 dark:from-slate-900 via-slate-100/40 dark:via-slate-900/40 to-transparent h-32 sm:h-40 w-full absolute bottom-0 pointer-events-none z-[1]" />
     </div>
   );
