@@ -29,7 +29,32 @@ A modern, full-featured e-commerce storefront built with **React 18**, **Redux T
 - **Routing**: React Router v6
 - **Auth & Data**: Firebase Auth, Axios, Fake Store API + local fallback catalog
 
+## Project Architecture
+
+```text
+src/
+├── app/                # Redux store + redux-persist setup
+├── components/
+│   ├── checkout/       # ShippingForm, OrderSummary, OrderConfirmation
+│   ├── header/         # SearchBar, AccountMenu, CategoryDrawer, LocationModal
+│   ├── product/        # ProductGallery, ReviewSection
+│   └── __tests__/      # React Testing Library component specs
+├── data/               # Curated offline fallback catalog
+├── features/           # basket, wishlist, orders, catalog, user slices + tests
+├── hooks/              # useCountdown, useDebounce, useModalBehavior
+├── pages/              # Route views including Search, Deals, Checkout, Orders, 404
+└── utils/              # API client, formatters, Firebase guard + unit tests
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on local setup, Tailwind v3.0 compatibility, and submitting PRs.
+
+## Continuous Integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `npm test -- --watchAll=false`, and `CI=true npm run build` on every push and pull request to `main`.
+
 ## Getting Started
+
+Copy `.env.example` to `.env` (optional — defaults work out of the box), then:
 
 ```bash
 npm install
