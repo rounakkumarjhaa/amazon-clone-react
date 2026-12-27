@@ -21,10 +21,8 @@ import {
   selectCartDrawerOpen,
   setCartDrawerOpen,
 } from "../features/catalog/catalogSlice";
-import {
-  FREE_SHIPPING_THRESHOLD,
-  formatCurrency,
-} from "../utils/formatters";
+import { formatCurrency, FREE_SHIPPING_THRESHOLD } from "../utils/formatters";
+import { useModalBehavior } from "../hooks/useModalBehavior";
 import { toast } from "react-toastify";
 
 export default function CartDrawer() {
@@ -34,12 +32,13 @@ export default function CartDrawer() {
   const itemCount = useSelector(selectItemCount);
   const subtotal = useSelector(selectSubtotal);
 
+  const close = () => dispatch(setCartDrawerOpen(false));
+  useModalBehavior(open, close);
+
   if (!open) return null;
 
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
-
-  const close = () => dispatch(setCartDrawerOpen(false));
 
   return (
     <div className="fixed inset-0 z-[90] flex justify-end">
@@ -49,6 +48,8 @@ export default function CartDrawer() {
         aria-hidden="true"
       />
       <aside
+        role="dialog"
+        aria-modal="true"
         className="relative w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col animate-slide-in-right border-l border-slate-200 dark:border-slate-800"
         aria-label="Shopping Cart Drawer"
       >

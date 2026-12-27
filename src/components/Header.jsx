@@ -50,6 +50,7 @@ import {
   formatCurrency,
 } from "../utils/formatters";
 import StarRating from "./StarRating";
+import { useModalBehavior } from "../hooks/useModalBehavior";
 
 export default function Header() {
   const navigate = useNavigate();
@@ -73,6 +74,9 @@ export default function Header() {
   const prevCountRef = useRef(itemCount);
   const searchWrapRef = useRef(null);
   const accountRef = useRef(null);
+
+  useModalBehavior(drawerOpen, () => setDrawerOpen(false));
+  useModalBehavior(locationModalOpen, () => setLocationModalOpen(false));
 
   // Ensure product catalog is available for live search
   useEffect(() => {
@@ -584,7 +588,12 @@ export default function Header() {
             className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative w-80 max-w-[85vw] bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col animate-slide-in-left">
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Browse departments menu"
+            className="relative w-80 max-w-[85vw] bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col animate-slide-in-left"
+          >
             <div className="bg-amazonLightBlue text-white px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <FaUserCircle className="text-2xl text-amazonOrange" />
@@ -707,7 +716,12 @@ export default function Header() {
             className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setLocationModalOpen(false)}
           />
-          <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md overflow-hidden animate-fade-in">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Choose your delivery location"
+            className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md overflow-hidden animate-fade-in"
+          >
             <div className="bg-slate-100 dark:bg-slate-800 px-5 py-3.5 flex items-center justify-between border-b border-slate-200 dark:border-slate-700">
               <h3 className="font-bold text-slate-900 dark:text-white">
                 Choose your location

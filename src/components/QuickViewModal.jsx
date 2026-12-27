@@ -29,6 +29,7 @@ import {
   formatCurrency,
   getDeliveryEstimate,
 } from "../utils/formatters";
+import { useModalBehavior } from "../hooks/useModalBehavior";
 
 export default function QuickViewModal() {
   const dispatch = useDispatch();
@@ -37,13 +38,15 @@ export default function QuickViewModal() {
   const location = useSelector(selectDeliveryLocation);
   const [qty, setQty] = useState(1);
 
-  if (!product) return null;
-
-  const isWishlisted = wishlist.some((i) => String(i.id) === String(product.id));
   const close = () => {
     setQty(1);
     dispatch(setQuickViewProduct(null));
   };
+  useModalBehavior(Boolean(product), close);
+
+  if (!product) return null;
+
+  const isWishlisted = wishlist.some((i) => String(i.id) === String(product.id));
 
   const handleAdd = () => {
     dispatch(addToBasket({ ...product, quantity: qty }));
@@ -57,7 +60,12 @@ export default function QuickViewModal() {
         className="absolute inset-0 bg-slate-900/65 backdrop-blur-sm"
         onClick={close}
       />
-      <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-3xl overflow-hidden animate-fade-in max-h-[90vh] overflow-y-auto">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Quick view: ${product.title}`}
+        className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-3xl overflow-hidden animate-fade-in max-h-[90vh] overflow-y-auto"
+      >
         <button
           onClick={close}
           className="absolute top-3 right-3 z-10 p-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"
