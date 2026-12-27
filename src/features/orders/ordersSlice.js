@@ -17,9 +17,11 @@ export const ordersSlice = createSlice({
   initialState,
   reducers: {
     placeOrder: (state, action) => {
-      const orderId = `AMZ-${Date.now().toString().slice(-6)}-${Math.floor(
-        100 + Math.random() * 900
-      )}`;
+      const orderId =
+        action.payload.id ||
+        `AMZ-${Date.now().toString().slice(-6)}-${Math.floor(
+          100 + Math.random() * 900
+        )}`;
       const newOrder = {
         id: orderId,
         createdAt: new Date().toISOString(),

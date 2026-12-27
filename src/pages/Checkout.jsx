@@ -34,6 +34,7 @@ import {
   selectTotal,
 } from "../features/basket/basketSlice";
 import { placeOrder, selectSavedAddress } from "../features/orders/ordersSlice";
+import { selectDeliveryLocation } from "../features/catalog/catalogSlice";
 import { selectUser, signInDemoUser } from "../features/user/userSlice";
 import { signInWithGooglePopup } from "../utils/firebase.config";
 import {
@@ -56,6 +57,7 @@ export default function Checkout() {
   const promoCode = useSelector(selectPromoCode);
   const user = useSelector(selectUser);
   const savedAddress = useSelector(selectSavedAddress);
+  const deliveryLocation = useSelector(selectDeliveryLocation);
 
   const [step, setStep] = useState("cart"); // cart | shipping | confirmation
   const [promoInput, setPromoInput] = useState("");
@@ -114,7 +116,11 @@ export default function Checkout() {
       return;
     }
 
+    const orderId = `AMZ-${Date.now().toString().slice(-6)}-${Math.floor(
+      100 + Math.random() * 900
+    )}`;
     const orderPayload = {
+      id: orderId,
       items: items.map((i) => ({ ...i })),
       itemCount,
       subtotal,
@@ -124,7 +130,11 @@ export default function Checkout() {
       tax,
       total: effectiveTotal,
       deliverySpeed,
-      estimatedDelivery: getDeliveryEstimate(true, 0, deliverySpeed),
+      estimatedDelivery: getDeliveryEstimate(
+        true,
+        deliveryLocation.daysOffset || 0,
+        deliverySpeed
+      ),
       paymentMethod:
         paymentMethod === "card"
           ? "Visa ending in 4242"
@@ -163,6 +173,12 @@ export default function Checkout() {
           </div>
 
           <div className="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-5 text-left space-y-2 text-sm border border-slate-200 dark:border-slate-700">
+            <div className="flex justify-between">
+              <span className="text-slate-500">Order ID</span>
+              <span className="font-mono font-bold text-slate-900 dark:text-white">
+                {lastOrder.id}
+              </span>
+            </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Items Ordered</span>
               <span className="font-semibold">{lastOrder.itemCount}</span>
@@ -218,7 +234,13 @@ export default function Checkout() {
               step === "cart" ? "text-amber-600 dark:text-amber-400 font-extrabold" : "text-slate-400"
             }`}
           >
-            <span className="w-6 h-6 rounded-full bg-current/15 border border-current flex items-center justify-center text-xs">
+            <span
+              className={`w-6 h-6 rounded-full border flex items-center justify-center text-xs ${
+                step === "cart"
+                  ? "bg-amber-100 dark:bg-amber-900/50 border-amber-500"
+                  : "border-slate-300 dark:border-slate-600"
+              }`}
+            >
               1
             </span>
             Shopping Basket
@@ -233,7 +255,13 @@ export default function Checkout() {
                 : "text-slate-400"
             }`}
           >
-            <span className="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs">
+            <span
+              className={`w-6 h-6 rounded-full border flex items-center justify-center text-xs ${
+                step === "shipping"
+                  ? "bg-amber-100 dark:bg-amber-900/50 border-amber-500"
+                  : "border-slate-300 dark:border-slate-600"
+              }`}
+            >
               2
             </span>
             Shipping &amp; Payment
@@ -448,13 +476,21 @@ export default function Checkout() {
                   {
                     id: "standard",
                     title: "Standard Shipping",
-                    eta: getDeliveryEstimate(true, 1, "standard"),
+                    eta: getDeliveryEstimate(
+                      true,
+                      (deliveryLocation.daysOffset || 0) + 1,
+                      "standard"
+                    ),
                     cost: baseShipping === 0 ? "FREE" : formatCurrency(baseShipping),
                   },
                   {
                     id: "express",
                     title: "Express Next-Day Delivery",
-                    eta: getDeliveryEstimate(true, 0, "express"),
+                    eta: getDeliveryEstimate(
+                      true,
+                      deliveryLocation.daysOffset || 0,
+                      "express"
+                    ),
                     cost: promoCode === "FREESHIP" ? "FREE (Promo)" : "+$4.99",
                   },
                   {
