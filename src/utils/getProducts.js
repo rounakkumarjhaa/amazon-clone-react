@@ -3,7 +3,17 @@ import { FALLBACK_PRODUCTS } from "../data/fallbackProducts";
 import { enrichProduct } from "./formatters";
 
 let cachedProducts = null;
+let cachedSource = "api"; // "api" | "fallback"
 const DEFAULT_API = "https://fakestoreapi.com/products";
+
+export function getCatalogSource() {
+  return cachedSource;
+}
+
+export function clearProductCache() {
+  cachedProducts = null;
+  cachedSource = "api";
+}
 
 export async function getProducts(id) {
   const baseUrl = (process.env.REACT_APP_API_URL || DEFAULT_API).replace(/\/+$/, "");
@@ -35,6 +45,7 @@ export async function getProducts(id) {
     const response = await axios.get(baseUrl, { timeout: 5000 });
     if (Array.isArray(response.data) && response.data.length > 0) {
       cachedProducts = response.data.map(enrichProduct);
+      cachedSource = "api";
       return cachedProducts;
     }
   } catch {
@@ -42,6 +53,7 @@ export async function getProducts(id) {
   }
 
   cachedProducts = FALLBACK_PRODUCTS.map(enrichProduct);
+  cachedSource = "fallback";
   return cachedProducts;
 }
 

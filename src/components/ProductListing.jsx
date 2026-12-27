@@ -7,7 +7,7 @@ import ProductSkeleton from "./ProductSkeleton";
 import Banner from "../assets/banner.jpg";
 import FlashDeals from "./FlashDeals";
 import CategoryBento from "./CategoryBento";
-import { getCategories, getProducts } from "../utils/getProducts";
+import { getCatalogSource, getCategories, getProducts } from "../utils/getProducts";
 import {
   selectProducts,
   selectRecentlyViewed,
@@ -23,6 +23,9 @@ export default function ProductListing() {
   const [loading, setLoading] = useState(storeProducts.length === 0);
   const [activeCategory, setActiveCategory] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
+  const [usingFallback, setUsingFallback] = useState(
+    getCatalogSource() === "fallback"
+  );
 
   useEffect(() => {
     let active = true;
@@ -31,6 +34,7 @@ export default function ProductListing() {
       const data = await getProducts();
       if (active) {
         dispatch(setProducts(data));
+        setUsingFallback(getCatalogSource() === "fallback");
         setLoading(false);
       }
     }
@@ -68,6 +72,22 @@ export default function ProductListing() {
 
   return (
     <div className="relative z-10 -mt-16 sm:-mt-28 px-3 sm:px-6 space-y-8">
+      {!loading && usingFallback && (
+        <div
+          role="status"
+          className="bg-amber-50 dark:bg-amber-900/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3"
+        >
+          <span>
+            Showing curated offline catalog because the live product API was unreachable.
+          </span>
+          <button
+            onClick={() => setUsingFallback(false)}
+            className="font-bold underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       {/* Category Bento Grid */}
       {!loading && <CategoryBento products={storeProducts} />}
 
