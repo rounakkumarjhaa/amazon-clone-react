@@ -1,5 +1,5 @@
 import { FaCheckCircle, FaLock, FaTag, FaTimes } from "react-icons/fa";
-import { FREE_SHIPPING_THRESHOLD, formatCurrency } from "../../utils/formatters";
+import { FREE_SHIPPING_THRESHOLD, PROMO_CODES, formatCurrency } from "../../utils/formatters";
 
 export default function OrderSummary({
   itemCount,
@@ -12,6 +12,7 @@ export default function OrderSummary({
   promoInput,
   setPromoInput,
   onApplyPromo,
+  onSelectPromo,
   onRemovePromo,
   step,
   user,
@@ -79,10 +80,35 @@ export default function OrderSummary({
                 </button>
               </div>
             )}
-            <p className="text-[11px] text-slate-400">
-              Try: <strong>SAVE10</strong>, <strong>WELCOME15</strong> ($50+),{" "}
-              <strong>PRIME20</strong> ($100+), <strong>FREESHIP</strong>
-            </p>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {Object.values(PROMO_CODES).map((promo) => {
+                const eligible = subtotal >= promo.minSubtotal;
+                const active = promoCode === promo.code;
+                return (
+                  <button
+                    key={promo.code}
+                    type="button"
+                    disabled={!eligible || active}
+                    onClick={() => onSelectPromo && onSelectPromo(promo.code)}
+                    title={
+                      eligible
+                        ? promo.label
+                        : `Requires ${formatCurrency(promo.minSubtotal)} subtotal`
+                    }
+                    className={`text-[10px] font-bold px-2 py-1 rounded-full border transition ${
+                      active
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : eligible
+                        ? "border-amber-400 bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100"
+                        : "border-slate-200 dark:border-slate-700 text-slate-400 cursor-not-allowed"
+                    }`}
+                  >
+                    {promo.code}
+                    {promo.minSubtotal > 0 ? ` ($${promo.minSubtotal}+)` : ""}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 

@@ -238,9 +238,23 @@ export default function Checkout() {
                   <h1 className="text-2xl sm:text-3xl font-extrabold">
                     Shopping Basket
                   </h1>
-                  <span className="text-sm text-slate-500">
-                    {itemCount} {itemCount === 1 ? "item" : "items"}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm text-slate-500">
+                      {itemCount} {itemCount === 1 ? "item" : "items"}
+                    </span>
+                    {items.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          dispatch(clearBasket());
+                          toast.info("Basket cleared");
+                        }}
+                        className="text-xs font-semibold text-rose-500 hover:underline"
+                      >
+                        Clear basket
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {items.length === 0 ? (
@@ -346,6 +360,12 @@ export default function Checkout() {
           promoInput={promoInput}
           setPromoInput={setPromoInput}
           onApplyPromo={handleApplyPromo}
+          onSelectPromo={(code) => {
+            const found = PROMO_CODES[code];
+            if (!found || subtotal < found.minSubtotal) return;
+            dispatch(applyPromo(code));
+            toast.success(`Promo ${code} applied: ${found.label}`);
+          }}
           onRemovePromo={() => dispatch(removePromo())}
           step={step}
           user={user}
