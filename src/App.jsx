@@ -10,6 +10,7 @@ import Footer from "./components/Footer";
 import CartDrawer from "./components/CartDrawer";
 import QuickViewModal from "./components/QuickViewModal";
 import RouteLoader from "./components/RouteLoader";
+import BackToTop from "./components/BackToTop";
 import ScrollUp from "./utils/ScrollUp";
 import { selectDarkMode } from "./features/catalog/catalogSlice";
 
@@ -54,6 +55,7 @@ export default function App() {
       <Footer />
       <CartDrawer />
       <QuickViewModal />
+      <BackToTop />
       <ScrollUp />
       <ToastContainer
         autoClose={2500}
