@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.min.css";
 
@@ -13,6 +13,7 @@ import Wishlist from "./pages/Wishlist";
 import Compare from "./pages/Compare";
 import Orders from "./pages/Orders";
 import Account from "./pages/Account";
+import NotFound from "./pages/NotFound";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CartDrawer from "./components/CartDrawer";
@@ -43,7 +44,7 @@ export default function App() {
           <Route path="/compare" element={<Compare />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/account" element={<Account />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
