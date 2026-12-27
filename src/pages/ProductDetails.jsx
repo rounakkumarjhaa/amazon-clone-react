@@ -582,7 +582,7 @@ export default function ProductDetails() {
                   }
                   className={`text-xs inline-flex items-center gap-1.5 px-3 py-1 rounded-full border transition ${
                     helpfulVotes[review.id]
-                      ? "border-emerald-500 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30"
+                      ? "border-emerald-500 text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30"
                       : "border-slate-300 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >

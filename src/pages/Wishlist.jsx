@@ -53,7 +53,7 @@ export default function Wishlist() {
 
       {items.length === 0 ? (
         <div className="card p-12 text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center mb-4">
+          <div className="w-16 h-16 mx-auto rounded-full bg-rose-50 dark:bg-rose-900/40 flex items-center justify-center mb-4">
             <FaHeart className="text-2xl text-rose-400" />
           </div>
           <h2 className="text-xl font-bold mb-1">Your wishlist is empty</h2>

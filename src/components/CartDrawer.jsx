@@ -44,7 +44,7 @@ export default function CartDrawer() {
   return (
     <div className="fixed inset-0 z-[90] flex justify-end">
       <div
-        className="absolute inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
         onClick={close}
         aria-hidden="true"
       />

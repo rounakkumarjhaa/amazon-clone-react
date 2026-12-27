@@ -145,7 +145,7 @@ export default function Checkout() {
     return (
       <div className="px-3 sm:px-6 py-10 min-h-[80vh] max-w-3xl mx-auto">
         <div className="card p-8 sm:p-10 text-center space-y-5 animate-fade-in">
-          <div className="w-20 h-20 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center">
+          <div className="w-20 h-20 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/60 flex items-center justify-center">
             <FaCheckCircle className="text-4xl text-emerald-500" />
           </div>
           <div>
@@ -468,7 +468,7 @@ export default function Checkout() {
                     key={opt.id}
                     className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition ${
                       deliverySpeed === opt.id
-                        ? "border-amazonOrange bg-amber-50/70 dark:bg-amber-950/30"
+                        ? "border-amazonOrange bg-amber-50/70 dark:bg-amber-900/30"
                         : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50"
                     }`}
                   >
@@ -513,7 +513,7 @@ export default function Checkout() {
                       onClick={() => setPaymentMethod(methodId)}
                       className={`p-3.5 rounded-xl border text-left transition flex flex-col gap-2 ${
                         paymentMethod === methodId
-                          ? "border-amazonOrange bg-amber-50/70 dark:bg-amber-950/30"
+                          ? "border-amazonOrange bg-amber-50/70 dark:bg-amber-900/30"
                           : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
                       }`}
                     >
@@ -576,7 +576,7 @@ export default function Checkout() {
                   </button>
                 </form>
                 {promoCode && (
-                  <div className="flex items-center justify-between text-xs bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900">
+                  <div className="flex items-center justify-between text-xs bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900">
                     <span className="flex items-center gap-1.5 font-semibold">
                       <FaTag /> {promoCode} applied
                     </span>

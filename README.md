@@ -1,28 +1,47 @@
-## Amazon Clone - React
+# Amazon Clone — React
 
-This is a clone of Amazon website. I used React.js and Tailwind on the UI and [Fake Store API](https://fakestoreapi.com/products") for the products data.
+A modern, full-featured e-commerce storefront built with **React 18**, **Redux Toolkit**, **Tailwind CSS**, and **Firebase Authentication**. Powered by the [Fake Store API](https://fakestoreapi.com/products) with a resilient curated fallback catalog so the site stays fast and complete even offline.
 
-My motivation building this application was to build a simple e-commerce application with features like adding, removing products to/from basket and authenticating user with Google account.
+## Key Features
 
-I will with high possibility add more features in the upcoming days.
+- **Smart Header & Live Search**: Sticky navigation bar with department dropdown, live search autocomplete with thumbnails and ratings, interactive **Deliver to** city/ZIP selector, **Account & Lists** dropdown, animated cart badge, and slide-in category drawer.
+- **Home Showcase**: Hero carousel with overlay CTAs, Amazon-style 4-up **Category Bento Cards**, **Lightning Flash Deals** with live countdown timer and stock claimed bars, trust/perks ribbon, filterable catalog tabs, and **Recently Viewed** strip.
+- **Faceted Search & Deals Hub**: Dedicated `/search` page with category, Prime, max price, rating filters, sorting, and grid/list view toggle; dedicated `/deals` page with discount filters.
+- **Product Details**: Breadcrumbs, interactive hover-zoom gallery, specs and highlights, dynamic delivery ETA, quantity selector, **Buy Now**, wishlist & compare toggles, **Verified Customer Reviews** with rating histogram and working review submission (persisted in `localStorage`), and related items.
+- **Slide-Over Cart Drawer & Multi-Step Checkout**: Live free-shipping progress bar ($35 threshold), quantity steppers, **Save for Later**, promo codes, shipping address form, delivery speed options, payment selector (demo), and order confirmation receipt.
+- **Wishlist, Compare & Order Tracking**: Save items to `/wishlist` (with Move All to Cart), compare up to 4 items side-by-side in `/compare` with Best Price & Top Rated badges, track orders in `/orders` with interactive status timeline simulation & invoice printing, and view account stats in `/account`.
+- **Dark Mode**: Persistent Light / Dark theme toggle synced across the entire storefront.
+- **Authentication**: Google Sign-In via Firebase plus a one-click **Demo Guest Account** for instant testing of checkout flows.
 
-### 💻 Tech stack:
+## Demo Promo Codes
 
-- [React.js](https://reactjs.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Redux Toolkit](https://redux-toolkit.js.org/)
-- [Firebase Authentication](https://firebase.google.com/)
+| Code | Discount | Minimum Subtotal |
+| --- | --- | --- |
+| `SAVE10` | 10% off entire order | None |
+| `WELCOME15` | 15% off | $50 |
+| `PRIME20` | 20% off | $100 |
+| `FREESHIP` | Free Express Shipping | None |
 
-Live [demo](https://react-amazon-clon.netlify.app/).
+## Tech Stack
 
-To run this application in development mode run below npm command to install project's dependencies:
+- **UI**: React 18, Tailwind CSS 3 (`darkMode: 'class'`), React Icons, React Toastify
+- **State**: Redux Toolkit + `redux-persist` (`basket`, `wishlist`, `orders`, `user`, `catalog`)
+- **Routing**: React Router v6
+- **Auth & Data**: Firebase Auth, Axios, Fake Store API + local fallback catalog
 
-#### `npm install`
+## Getting Started
 
-You will then need to provide two environment variables. One is `REACT_APP_API_URL` which is Fake Store API products url and the other one is `REACT_APP_FIREBASE_API_KEY` which Firebase Web API Key.
+```bash
+npm install
+npm start
+```
 
-After providing environment variables you can start the project by running:
+Optional environment variables in `.env`:
+- `REACT_APP_API_URL` (defaults to `https://fakestoreapi.com/products`)
+- `REACT_APP_FIREBASE_API_KEY`
 
-#### `npm start`
+### Scripts
 
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- `npm start` — Run the dev server at `http://localhost:3000`
+- `npm test` — Run Redux slice unit tests
+- `npm run build` — Build an optimized production bundle

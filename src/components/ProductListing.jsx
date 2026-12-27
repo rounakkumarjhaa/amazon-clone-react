@@ -86,7 +86,7 @@ export default function ProductListing() {
             key={title}
             className="card p-4 flex items-center gap-3 hover:border-amazonOrange/70 transition"
           >
-            <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Icon />
             </div>
             <div>

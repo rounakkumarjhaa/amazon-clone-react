@@ -475,7 +475,7 @@ export default function Header() {
                       {user && (
                         <button
                           onClick={handleSignOut}
-                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400"
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400"
                         >
                           <FaSignOutAlt /> Sign Out
                         </button>
@@ -581,7 +581,7 @@ export default function Header() {
       {drawerOpen && (
         <div className="fixed inset-0 z-[95] flex">
           <div
-            className="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"
+            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}
           />
           <aside className="relative w-80 max-w-[85vw] bg-white dark:bg-slate-900 h-full shadow-2xl flex flex-col animate-slide-in-left">
@@ -704,7 +704,7 @@ export default function Header() {
       {locationModalOpen && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"
+            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
             onClick={() => setLocationModalOpen(false)}
           />
           <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md overflow-hidden animate-fade-in">
@@ -738,7 +738,7 @@ export default function Header() {
                       }}
                       className={`w-full text-left px-4 py-3 rounded-xl border transition flex items-center justify-between ${
                         selected
-                          ? "border-amazonOrange bg-amber-50 dark:bg-amber-950/30"
+                          ? "border-amazonOrange bg-amber-50 dark:bg-amber-900/30"
                           : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
                       }`}
                     >

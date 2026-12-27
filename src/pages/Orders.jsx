@@ -67,7 +67,7 @@ export default function Orders() {
 
       {filtered.length === 0 ? (
         <div className="card p-12 text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center mb-4">
+          <div className="w-16 h-16 mx-auto rounded-full bg-amber-50 dark:bg-amber-900/40 flex items-center justify-center mb-4">
             <FaBoxOpen className="text-2xl text-amber-500" />
           </div>
           <h2 className="text-xl font-bold mb-1">

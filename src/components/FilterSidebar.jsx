@@ -67,7 +67,7 @@ export default function FilterSidebar({ categories = [], resultCount = 0 }) {
               onClick={() => dispatch(setSelectedCategory(cat))}
               className={`w-full text-left px-3 py-1.5 rounded-lg text-sm transition ${
                 selectedCategory === cat
-                  ? "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-semibold"
+                  ? "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold"
                   : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
               }`}
             >
@@ -116,7 +116,7 @@ export default function FilterSidebar({ categories = [], resultCount = 0 }) {
               onClick={() => dispatch(setMinRating(stars))}
               className={`w-full text-left px-3 py-1.5 rounded-lg text-sm flex items-center gap-2 transition ${
                 minRating === stars
-                  ? "bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-semibold"
+                  ? "bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 font-semibold"
                   : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
               }`}
             >

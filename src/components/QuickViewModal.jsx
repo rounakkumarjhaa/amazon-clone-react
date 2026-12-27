@@ -54,7 +54,7 @@ export default function QuickViewModal() {
   return (
     <div className="fixed inset-0 z-[95] flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-slate-950/65 backdrop-blur-xs"
+        className="absolute inset-0 bg-slate-900/65 backdrop-blur-sm"
         onClick={close}
       />
       <div className="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-3xl overflow-hidden animate-fade-in max-h-[90vh] overflow-y-auto">
@@ -101,7 +101,7 @@ export default function QuickViewModal() {
                   <span className="text-sm text-slate-400 line-through">
                     {formatCurrency(product.originalPrice)}
                   </span>
-                  <span className="text-xs font-bold text-rose-600 bg-rose-100 dark:bg-rose-950/60 dark:text-rose-300 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold text-rose-600 bg-rose-100 dark:bg-rose-900/60 dark:text-rose-300 px-2 py-0.5 rounded-full">
                     Save {product.discountPercent}%
                   </span>
                 </>

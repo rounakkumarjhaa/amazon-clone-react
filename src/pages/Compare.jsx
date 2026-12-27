@@ -52,7 +52,7 @@ export default function Compare() {
 
       {items.length === 0 ? (
         <div className="card p-12 text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center mb-4">
+          <div className="w-16 h-16 mx-auto rounded-full bg-indigo-50 dark:bg-indigo-900/40 flex items-center justify-center mb-4">
             <FaBalanceScale className="text-2xl text-indigo-400" />
           </div>
           <h2 className="text-xl font-bold mb-1">Nothing to compare yet</h2>
@@ -106,7 +106,7 @@ export default function Compare() {
                         {formatCurrency(item.price)}
                       </span>
                       {item.price === lowestPrice && items.length > 1 && (
-                        <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
                           <FaTrophy /> Best Price
                         </span>
                       )}
@@ -129,7 +129,7 @@ export default function Compare() {
                       showNumber
                     />
                     {item.rating?.rate === highestRate && items.length > 1 && (
-                      <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full mt-1">
+                      <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full mt-1">
                         <FaTrophy /> Top Rated
                       </span>
                     )}

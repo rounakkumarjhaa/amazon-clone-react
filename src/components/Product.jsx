@@ -110,7 +110,7 @@ export default function Product({ data, variant = "grid" }) {
             <div className="flex gap-1.5 shrink-0">
               <button
                 onClick={handleToggleWishlist}
-                className="p-2 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                className="p-2 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-900/40"
                 aria-label="Toggle wishlist"
               >
                 {isWishlisted ? (
@@ -123,7 +123,7 @@ export default function Product({ data, variant = "grid" }) {
                 onClick={handleToggleCompare}
                 className={`p-2 rounded-full border transition ${
                   isCompared
-                    ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400"
+                    ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400"
                     : "border-slate-200 dark:border-slate-700 text-slate-400 hover:text-indigo-500"
                 }`}
                 aria-label="Toggle compare"
@@ -205,7 +205,7 @@ export default function Product({ data, variant = "grid" }) {
                 badge === "Best Seller"
                   ? "bg-amber-500 text-slate-900"
                   : badge === "Limited Deal"
-                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                  ? "bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300"
                   : "bg-amazonDarkBlue text-amazonOrange"
               }`}
             >
@@ -217,7 +217,7 @@ export default function Product({ data, variant = "grid" }) {
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={handleToggleWishlist}
-            className="p-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
+            className="p-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/50 transition"
             title={isWishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
             aria-label="Toggle wishlist"
           >
@@ -231,7 +231,7 @@ export default function Product({ data, variant = "grid" }) {
             onClick={handleToggleCompare}
             className={`p-1.5 rounded-full transition ${
               isCompared
-                ? "bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400"
+                ? "bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400"
                 : "bg-slate-100/90 dark:bg-slate-800 text-slate-400 hover:text-indigo-500"
             }`}
             title={isCompared ? "Remove from Compare" : "Compare product"}
@@ -255,7 +255,7 @@ export default function Product({ data, variant = "grid" }) {
         />
         <button
           onClick={handleQuickView}
-          className="absolute bottom-2 inset-x-3 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 bg-slate-900/85 hover:bg-slate-900 text-white text-xs font-semibold py-1.5 rounded-full flex items-center justify-center gap-1.5 backdrop-blur-xs"
+          className="absolute bottom-2 inset-x-3 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 bg-slate-900/85 hover:bg-slate-900 text-white text-xs font-semibold py-1.5 rounded-full flex items-center justify-center gap-1.5 backdrop-blur-sm"
         >
           <FaEye /> Quick View
         </button>
